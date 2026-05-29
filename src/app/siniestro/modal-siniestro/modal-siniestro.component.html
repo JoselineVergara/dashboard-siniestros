@@ -1,0 +1,318 @@
+@if (visible && detalle) {
+<div id="modal-overlay"
+     (click)="onOverlayClick($event)"
+     class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4 backdrop-blur-[2px]">
+
+  <div class="relative flex w-11/12 max-w-5xl max-h-[90vh] flex-col overflow-hidden rounded-2xl bg-gray-50 shadow-2xl ring-1 ring-black/10">
+
+    <div class="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white px-7 py-4 shadow-[0_1px_6px_rgba(0,0,0,0.06)]">
+      <div class="flex items-center gap-4">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-widest text-slate-400">Detalle del Siniestro</p>
+          <p class="mt-0.5 text-xl font-black tracking-tight" style="color:#023059">
+            {{ detalle.id_siniestro }}
+          </p>
+        </div>
+        <span class="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13px] font-bold"
+              [ngClass]="nivelMeta[detalle.ia.nivel_alerta].badgeBg + ' ' + nivelMeta[detalle.ia.nivel_alerta].badgeText">
+          <span class="h-2 w-2 rounded-full"
+                [ngClass]="nivelMeta[detalle.ia.nivel_alerta].dotColor"></span>
+          Score {{ detalle.ia.score_ia }} · {{ nivelMeta[detalle.ia.nivel_alerta].label }}
+        </span>
+        <span class="text-[12px] text-slate-400">
+          {{ detalle.fecha | date:'dd/MM/yyyy' }}
+        </span>
+      </div>
+
+      <button type="button"
+              (click)="cerrarModal()"
+              class="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-500 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+              aria-label="Cerrar modal">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto px-7 py-6 space-y-7">
+
+      <section>
+        <div class="mb-4 flex items-center gap-2.5">
+          <div class="h-4 w-1 rounded-full" style="background:#16CAF2"></div>
+          <h2 class="text-[13px] font-bold uppercase tracking-widest text-slate-500">
+            Análisis de Inteligencia Artificial
+          </h2>
+        </div>
+
+        <div class="rounded-xl border p-5" [ngClass]="bannerBg(detalle.ia.nivel_alerta)">
+          <div class="mb-4 flex items-start gap-3">
+            <div class="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg"
+                 style="background:#023059">
+              <svg class="h-4 w-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2z"/>
+              </svg>
+            </div>
+            <div>
+              <p class="text-[12px] font-bold uppercase tracking-wider text-slate-500">Motor de Explicabilidad · Sentinel IA</p>
+              <p class="mt-1 text-[13.5px] leading-relaxed text-slate-700">{{ detalle.ia.resumen_motor }}</p>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            @for (anomalia of detalle.ia.anomalias; track trackById($index, anomalia)) {
+              <div class="flex items-center gap-3 rounded-lg border border-white/70 bg-white/60 px-4 py-2.5">
+                <svg class="h-4 w-4 flex-shrink-0" style="color:#16CAF2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                  <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+                <p class="flex-1 text-[13px] text-slate-700">{{ anomalia.descripcion }}</p>
+                <div class="flex items-center gap-2">
+                  <div class="h-1.5 w-20 overflow-hidden rounded-full bg-slate-200">
+                    <div class="h-full rounded-full" style="background:#16CAF2"
+                         [style.width.%]="anomalia.peso"></div>
+                  </div>
+                  <span class="w-8 text-right text-[11.5px] font-bold text-slate-500">{{ anomalia.peso }}%</span>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="mb-4 flex items-center gap-2.5">
+          <div class="h-4 w-1 rounded-full" style="background:#16CAF2"></div>
+          <h2 class="text-[13px] font-bold uppercase tracking-widest text-slate-500">
+            Resumen Financiero y Entidades
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <p class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Monto Reclamado</p>
+            <p class="mt-2 text-2xl font-black tabular-nums" style="color:#023059">
+              {{ detalle.monto_reclamado | currency:'USD':'symbol':'1.0-0' }}
+            </p>
+            <div class="mt-2 flex items-center gap-1.5">
+              <span class="rounded-full bg-red-50 px-2 py-0.5 text-[10.5px] font-semibold text-red-600">
+                Sin aprobar
+              </span>
+            </div>
+            <p class="mt-1.5 text-[11px] text-slate-400">
+              V. Asegurado: {{ detalle.vehiculo.valor_asegurado | currency:'USD':'symbol':'1.0-0' }}
+            </p>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <p class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Asegurado</p>
+            <p class="mt-2 text-[14px] font-bold leading-snug text-slate-800">
+              {{ detalle.asegurado.nombre }}
+            </p>
+            <div class="mt-2 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] text-slate-400">Segmento</span>
+                <span class="rounded-full px-2 py-0.5 text-[10.5px] font-bold"
+                      [class.bg-amber-50]="detalle.asegurado.segmento === 'Premium'"
+                      [class.text-amber-700]="detalle.asegurado.segmento === 'Premium'"
+                      [class.bg-slate-100]="detalle.asegurado.segmento !== 'Premium'"
+                      [class.text-slate-600]="detalle.asegurado.segmento !== 'Premium'">
+                  {{ detalle.asegurado.segmento }}
+                </span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] text-slate-400">Antigüedad</span>
+                <span class="text-[11.5px] font-semibold text-slate-700">{{ detalle.asegurado.antiguedad_anos }} años</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] text-slate-400">Siniestros previos</span>
+                <span class="text-[11.5px] font-semibold"
+                      [class.text-red-600]="detalle.asegurado.nro_siniestros_previos > 1"
+                      [class.text-slate-700]="detalle.asegurado.nro_siniestros_previos <= 1">
+                  {{ detalle.asegurado.nro_siniestros_previos }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <p class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Vehículo</p>
+            <p class="mt-2 text-[14px] font-bold leading-snug text-slate-800">
+              {{ detalle.vehiculo.marca }} {{ detalle.vehiculo.modelo }}
+            </p>
+            <div class="mt-2 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] text-slate-400">Placa</span>
+                <span class="font-mono text-[12px] font-bold text-slate-700">{{ detalle.vehiculo.placa }}</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] text-slate-400">Año</span>
+                <span class="text-[11.5px] font-semibold text-slate-700">{{ detalle.vehiculo.anio }}</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] text-slate-400">Póliza</span>
+                <span class="font-mono text-[10.5px] text-slate-500">{{ detalle.asegurado.poliza }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <p class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Descripción del Evento</p>
+            <p class="mt-2 text-[12px] leading-relaxed text-slate-600 line-clamp-6">
+              {{ detalle.descripcion_evento }}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="mb-4 flex items-center gap-2.5">
+          <div class="h-4 w-1 rounded-full" style="background:#16CAF2"></div>
+          <h2 class="text-[13px] font-bold uppercase tracking-widest text-slate-500">
+            Red de Relaciones del Siniestro
+          </h2>
+        </div>
+
+        <div class="relative h-80 w-full overflow-hidden rounded-xl border border-slate-200 bg-white">
+          <svg class="absolute inset-0 h-full w-full" viewBox="0 0 760 320" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L8,3 z" fill="#cbd5e1"/>
+              </marker>
+            </defs>
+            <line x1="380" y1="160" x2="170" y2="100" stroke="#e2e8f0" stroke-width="1.5" marker-end="url(#arrow)"/>
+            <text x="260" y="118" text-anchor="middle" font-size="10" fill="#94a3b8">asegurado</text>
+            <line x1="380" y1="160" x2="590" y2="100" stroke="#e2e8f0" stroke-width="1.5" marker-end="url(#arrow)"/>
+            <text x="500" y="118" text-anchor="middle" font-size="10" fill="#94a3b8">vehículo</text>
+            <line x1="380" y1="160" x2="590" y2="240" stroke="#e2e8f0" stroke-width="1.5" marker-end="url(#arrow)"/>
+            <text x="500" y="225" text-anchor="middle" font-size="10" fill="#94a3b8">taller</text>
+            <line x1="155" y1="100" x2="170" y2="240" stroke="#fca5a5" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+            <text x="130" y="178" text-anchor="middle" font-size="10" fill="#ef4444">siniestro previo</text>
+            <line x1="590" y1="112" x2="196" y2="240" stroke="#fca5a5" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+            <text x="400" y="205" text-anchor="middle" font-size="10" fill="#ef4444">misma placa</text>
+
+            <circle cx="380" cy="160" r="38" fill="#023059" stroke="#023059" stroke-width="2"/>
+            <text x="380" y="155" text-anchor="middle" font-size="10" font-weight="bold" fill="white">SIN-2024</text>
+            <text x="380" y="168" text-anchor="middle" font-size="10" font-weight="bold" fill="white">-08821</text>
+            <text x="380" y="183" text-anchor="middle" font-size="9" fill="#16CAF2">Siniestro</text>
+
+            <circle cx="155" cy="85" r="30" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+            <text x="155" y="80" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1e40af">R. Martínez</text>
+            <text x="155" y="93" text-anchor="middle" font-size="9" fill="#3b82f6">Asegurado</text>
+
+            <circle cx="605" cy="85" r="30" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+            <text x="605" y="80" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#166534">BRC-7820</text>
+            <text x="605" y="93" text-anchor="middle" font-size="9" fill="#22c55e">Vehículo</text>
+
+            <circle cx="605" cy="250" r="30" fill="#fff7ed" stroke="#fdba74" stroke-width="1.5"/>
+            <text x="605" y="244" text-anchor="middle" font-size="9" font-weight="bold" fill="#9a3412">T. Velasco</text>
+            <text x="605" y="257" text-anchor="middle" font-size="9" fill="#f97316">Proveedor</text>
+
+            <circle cx="180" cy="255" r="30" fill="#fef2f2" stroke="#fca5a5" stroke-width="2" stroke-dasharray="4,2"/>
+            <text x="180" y="249" text-anchor="middle" font-size="9" font-weight="bold" fill="#991b1b">SIN-2024</text>
+            <text x="180" y="262" text-anchor="middle" font-size="9" fill="#ef4444">-08795</text>
+
+            <rect x="20" y="280" width="8" height="8" rx="4" fill="#023059"/>
+            <text x="33" y="288" font-size="10" fill="#64748b">Siniestro actual</text>
+            <rect x="130" y="280" width="8" height="8" rx="4" fill="#eff6ff" stroke="#93c5fd" stroke-width="1"/>
+            <text x="143" y="288" font-size="10" fill="#64748b">Entidad</text>
+            <line x1="220" y1="284" x2="240" y2="284" stroke="#fca5a5" stroke-width="1.5" stroke-dasharray="3,2"/>
+            <text x="245" y="288" font-size="10" fill="#ef4444">Relación de riesgo</text>
+          </svg>
+        </div>
+      </section>
+
+      <section class="pb-2">
+        <div class="mb-4 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="h-4 w-1 rounded-full" style="background:#16CAF2"></div>
+            <h2 class="text-[13px] font-bold uppercase tracking-widest text-slate-500">
+              Documentación
+            </h2>
+          </div>
+          <div class="flex items-center gap-2 text-[11.5px] text-slate-500">
+            <span class="font-semibold text-slate-800">
+              {{ cantidadCompletos }}
+            </span>
+            de {{ detalle.documentos.length }} documentos recibidos
+          </div>
+        </div>
+
+        <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+          <table class="w-full text-[12.5px]">
+            <thead>
+              <tr class="border-b border-slate-100 bg-slate-50/80">
+                <th class="px-5 py-3 text-left text-[10.5px] font-bold uppercase tracking-widest text-slate-400">Documento</th>
+                <th class="px-4 py-3 text-center text-[10.5px] font-bold uppercase tracking-widest text-slate-400">Estado</th>
+                <th class="px-5 py-3 text-right text-[10.5px] font-bold uppercase tracking-widest text-slate-400">Fecha de recepción</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (doc of detalle.documentos; track trackById($index, doc)) {
+                <tr class="border-b border-slate-50 last:border-0 hover:bg-slate-50/50 transition-colors">
+                  <td class="px-5 py-3 font-medium text-slate-700">
+                    <div class="flex items-center gap-2.5">
+                      @if (doc.estado === 'completo') {
+                        <svg class="h-4 w-4 flex-shrink-0 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><polyline points="9 15 11 17 15 13"/>
+                        </svg>
+                      }
+                      @if (doc.estado === 'pendiente') {
+                        <svg class="h-4 w-4 flex-shrink-0 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="12" y1="18" x2="12.01" y2="18"/>
+                        </svg>
+                      }
+                      @if (doc.estado === 'rechazado') {
+                        <svg class="h-4 w-4 flex-shrink-0 text-red-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/>
+                        </svg>
+                      }
+                      {{ doc.nombre }}
+                    </div>
+                  </td>
+                  <td class="px-4 py-3 text-center">
+                    <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold"
+                          [ngClass]="docEstadoClasses(doc.estado)">
+                      {{ docEstadoLabel(doc.estado) }}
+                    </span>
+                  </td>
+                  <td class="px-5 py-3 text-right text-slate-500 tabular-nums">
+                    @if (doc.fecha_recepcion) {
+                      {{ doc.fecha_recepcion | date:'dd/MM/yyyy' }}
+                    } @else {
+                      <span class="text-slate-300">—</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+
+    <div class="flex items-center justify-between border-t border-slate-200 bg-white px-7 py-3.5">
+      <p class="text-[11.5px] text-slate-400">
+        Última actualización: {{ detalle.fecha | date:'dd/MM/yyyy' }} · Motor IA v2.4
+      </p>
+      <div class="flex items-center gap-3">
+        <button type="button"
+                (click)="cerrarModal()"
+                class="rounded-lg border border-slate-200 px-4 py-2 text-[12.5px] font-medium text-slate-600 transition-colors hover:bg-slate-50">
+          Cancelar
+        </button>
+        <button type="button"
+                class="rounded-lg px-4 py-2 text-[12.5px] font-semibold text-white transition-all hover:brightness-110"
+                style="background:#023059">
+          Escalar a Investigación
+        </button>
+        <button type="button"
+                class="rounded-lg px-4 py-2 text-[12.5px] font-semibold transition-all hover:brightness-110"
+                style="background:#16CAF2; color:#023059">
+          Aprobar Siniestro
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+}

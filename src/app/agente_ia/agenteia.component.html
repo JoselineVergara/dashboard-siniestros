@@ -1,0 +1,306 @@
+<!-- agenteia.component.html -->
+<!-- ================================================================
+     Agente IA Antifraude · Sentinel.AI
+     Layout: Doble columna — Panel 30% | Chat 70%
+     Stack : Angular 18 standalone · Tailwind CSS
+     Paleta: principal=#023059  secundario=#16CAF2
+================================================================ -->
+
+<section class="flex h-[calc(100vh-64px)] w-full overflow-hidden bg-slate-50 font-sans antialiased">
+
+  <!-- ══════════════════════════════════════════════════════════════
+       COLUMNA IZQUIERDA — Panel de Control (30%)
+  ══════════════════════════════════════════════════════════════ -->
+  <aside class="flex w-[30%] min-w-[260px] max-w-[340px] flex-col border-r border-slate-200 bg-white">
+
+    <!-- Header del panel -->
+    <div class="border-b border-slate-100 px-5 py-4">
+      <div class="flex items-center gap-2.5">
+        <div class="flex h-8 w-8 items-center justify-center rounded-lg"
+             style="background: linear-gradient(135deg,#023059,#035a8a)">
+          <!-- Shield icon -->
+          <svg class="h-4 w-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </div>
+        <div>
+          <p class="text-[13px] font-bold text-slate-800 leading-none">Agente IA Antifraude</p>
+          <p class="text-[11px] text-slate-400 mt-0.5 leading-none">Sentinel · Motor Analítico</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Aviso ético ──────────────────────────────────────────── -->
+    <div class="mx-4 mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3.5">
+      <div class="flex gap-2.5">
+        <div class="mt-0.5 flex-shrink-0">
+          <!-- Info icon -->
+          <svg class="h-4 w-4 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+        </div>
+        <p class="text-[11px] leading-relaxed text-amber-800">
+          Este Agente genera <strong>alertas explicables</strong> y patrones sugeridos para
+          asistencia del analista humano. <strong>No emite acusaciones automatizadas.</strong>
+        </p>
+      </div>
+    </div>
+
+    <!-- ── Consultas sugeridas (scroll) ─────────────────────────── -->
+    <div class="flex-1 overflow-y-auto px-4 py-4 space-y-2">
+      <p class="mb-3 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+        Pruebas de fuego
+      </p>
+
+      @for (cat of categorias; track trackByCatId($index, cat)) {
+        <div class="overflow-hidden rounded-xl border border-slate-100 bg-slate-50">
+
+          <!-- Cabecera de categoría (toggle) -->
+          <button
+            type="button"
+            (click)="toggleCategoria(cat.id)"
+            class="flex w-full items-center justify-between px-3.5 py-2.5 text-left transition-colors hover:bg-slate-100">
+            <div class="flex items-center gap-2">
+              <!-- Icono dinámico por categoría -->
+              @if (cat.icono === 'chart-bar') {
+                <svg class="h-3.5 w-3.5 flex-shrink-0" style="color:#16CAF2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <rect x="18" y="3" width="4" height="18" rx="1"/><rect x="10" y="8" width="4" height="13" rx="1"/><rect x="2" y="13" width="4" height="8" rx="1"/>
+                </svg>
+              }
+              @if (cat.icono === 'search') {
+                <svg class="h-3.5 w-3.5 flex-shrink-0" style="color:#16CAF2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+              }
+              @if (cat.icono === 'document') {
+                <svg class="h-3.5 w-3.5 flex-shrink-0" style="color:#16CAF2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+                </svg>
+              }
+              <span class="text-[12px] font-semibold text-slate-700">{{ cat.titulo }}</span>
+            </div>
+            <!-- Chevron -->
+            <svg class="h-3.5 w-3.5 text-slate-400 transition-transform duration-200"
+                 [class.rotate-180]="esCategoriaExpandida(cat.id)"
+                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+
+          <!-- Lista de consultas -->
+          @if (esCategoriaExpandida(cat.id)) {
+            <div class="border-t border-slate-100 divide-y divide-slate-100">
+              @for (consulta of cat.consultas; track consulta.id) {
+                <button
+                  type="button"
+                  (click)="inyectarConsulta(consulta.texto)"
+                  class="group flex w-full items-start gap-2.5 px-3.5 py-2.5 text-left transition-all hover:bg-white">
+                  <!-- Flecha de inyección -->
+                  <svg class="mt-0.5 h-3 w-3 flex-shrink-0 text-slate-300 transition-colors group-hover:text-[#16CAF2]"
+                       viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="9 18 15 12 9 6"/>
+                  </svg>
+                  <span class="text-[11.5px] leading-relaxed text-slate-500 group-hover:text-slate-800 transition-colors">
+                    {{ consulta.texto }}
+                  </span>
+                </button>
+              }
+            </div>
+          }
+
+        </div>
+      }
+    </div>
+
+    <!-- ── Footer del panel ──────────────────────────────────────── -->
+    <div class="border-t border-slate-100 px-4 py-3">
+      <button
+        type="button"
+        (click)="limpiarChat()"
+        class="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 py-2 text-[12px] font-medium text-slate-500 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600">
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+        </svg>
+        Limpiar conversación
+      </button>
+    </div>
+
+  </aside>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       COLUMNA DERECHA — Interfaz de Chat (70%)
+  ══════════════════════════════════════════════════════════════ -->
+  <div class="flex flex-1 flex-col bg-white overflow-hidden">
+
+    <!-- Header del chat -->
+    <div class="flex items-center justify-between border-b border-slate-100 px-6 py-3.5">
+      <div class="flex items-center gap-3">
+        <!-- Avatar del agente con ping -->
+        <div class="relative">
+          <div class="flex h-9 w-9 items-center justify-center rounded-full"
+               style="background: linear-gradient(135deg,#023059,#16CAF2)">
+            <svg class="h-4.5 w-4.5 text-white" style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+              <path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2z"/>
+              <circle cx="9" cy="13" r="1" fill="white" stroke="none"/><circle cx="15" cy="13" r="1" fill="white" stroke="none"/>
+            </svg>
+          </div>
+          <span class="absolute -bottom-0.5 -right-0.5 flex h-3 w-3">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex h-3 w-3 rounded-full bg-emerald-500 border-2 border-white"></span>
+          </span>
+        </div>
+        <div>
+          <p class="text-[14px] font-bold text-slate-800 leading-none">Agente IA Antifraude</p>
+          <p class="mt-0.5 text-[11px] text-emerald-600 font-medium leading-none">
+            @if (!estado.cargando) { En línea · listo para analizar }
+            @if (estado.cargando)  { Analizando... }
+          </p>
+        </div>
+      </div>
+      <!-- Modelo badge -->
+      <div class="flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1">
+        <div class="h-1.5 w-1.5 rounded-full" style="background:#16CAF2"></div>
+        <span class="text-[11px] font-semibold text-slate-500">claude-sonnet-4</span>
+      </div>
+    </div>
+
+    <!-- ── Área de mensajes (scrollable) ───────────────────────── -->
+    <div
+      #mensajesContainer
+      class="flex-1 overflow-y-auto px-6 py-5 space-y-5 scroll-smooth">
+
+      @for (msg of estado.mensajes; track trackById($index, msg)) {
+
+        <!-- Mensaje del USUARIO -->
+        @if (msg.rol === 'user') {
+          <div class="flex justify-end">
+            <div class="max-w-[75%]">
+              <div class="rounded-2xl rounded-tr-sm bg-slate-100 px-4 py-3 text-[13.5px] leading-relaxed text-slate-800">
+                {{ msg.texto }}
+              </div>
+              <p class="mt-1 text-right text-[10px] text-slate-400">
+                {{ msg.timestamp | date:'HH:mm' }}
+              </p>
+            </div>
+          </div>
+        }
+
+        <!-- Mensaje del AGENTE -->
+        @if (msg.rol === 'agent') {
+          <div class="flex justify-start gap-3">
+            <!-- Avatar mini -->
+            <div class="mt-1 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full"
+                 style="background: linear-gradient(135deg,#023059,#035a8a)">
+              <svg style="width:13px;height:13px" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+            </div>
+            <div class="max-w-[80%]">
+              <!-- Burbuja cargando -->
+              @if (msg.cargando) {
+                <div class="rounded-2xl rounded-tl-sm border-l-4 px-4 py-3.5"
+                     style="border-color:#16CAF2; background:rgba(22,202,242,0.05)">
+                  <div class="flex items-center gap-1.5">
+                    <span class="h-2 w-2 animate-bounce rounded-full" style="background:#16CAF2; animation-delay:0ms"></span>
+                    <span class="h-2 w-2 animate-bounce rounded-full" style="background:#16CAF2; animation-delay:150ms"></span>
+                    <span class="h-2 w-2 animate-bounce rounded-full" style="background:#16CAF2; animation-delay:300ms"></span>
+                    <span class="ml-1 text-[12px] text-slate-400">Analizando datos…</span>
+                  </div>
+                </div>
+              }
+              <!-- Burbuja con respuesta -->
+              @if (!msg.cargando) {
+                <div class="rounded-2xl rounded-tl-sm border-l-4 px-4 py-3.5 text-[13.5px] leading-relaxed text-slate-700"
+                     style="border-color:#16CAF2; background:rgba(22,202,242,0.05)"
+                     [innerHTML]="formatearTexto(msg.texto)">
+                </div>
+                <p class="mt-1 text-[10px] text-slate-400">
+                  {{ msg.timestamp | date:'HH:mm' }}
+                </p>
+              }
+            </div>
+          </div>
+        }
+
+      }
+
+    </div><!-- /mensajes -->
+
+    <!-- ── Input fijo en la parte inferior ─────────────────────── -->
+    <div class="border-t border-slate-100 bg-white px-6 py-4">
+
+      <!-- Sugerencias rápidas (chips) mientras no hay actividad -->
+      @if (estado.mensajes.length === 1 && !estado.cargando) {
+        <div class="mb-3 flex flex-wrap gap-2">
+          <button type="button"
+                  (click)="inyectarConsulta('¿Cuáles son los 10 siniestros con mayor riesgo?')"
+                  class="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-[11.5px] font-medium text-slate-600 transition hover:border-[#16CAF2] hover:bg-[rgba(22,202,242,0.05)] hover:text-[#023059]">
+            🔍 Top 10 siniestros
+          </button>
+          <button type="button"
+                  (click)="inyectarConsulta('Genera un resumen ejecutivo de los casos críticos')"
+                  class="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-[11.5px] font-medium text-slate-600 transition hover:border-[#16CAF2] hover:bg-[rgba(22,202,242,0.05)] hover:text-[#023059]">
+            📊 Resumen ejecutivo
+          </button>
+          <button type="button"
+                  (click)="inyectarConsulta('¿Qué patrones se repiten en los reclamos sospechosos?')"
+                  class="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-[11.5px] font-medium text-slate-600 transition hover:border-[#16CAF2] hover:bg-[rgba(22,202,242,0.05)] hover:text-[#023059]">
+            🧩 Patrones sospechosos
+          </button>
+        </div>
+      }
+
+      <!-- Textarea + botón de envío -->
+      <div class="flex items-end gap-3">
+        <div class="relative flex-1">
+          <textarea
+            #inputMensaje
+            rows="1"
+            [value]="textoInput()"
+            (input)="onInputChange($event)"
+            (keydown)="onKeydown($event)"
+            [disabled]="estado.cargando"
+            placeholder="Escribe tu consulta al Agente IA... (Enter para enviar, Shift+Enter para nueva línea)"
+            class="w-full resize-none rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 pr-12 text-[13.5px] leading-relaxed text-slate-800 placeholder-slate-400 transition-all focus:border-[#16CAF2] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[rgba(22,202,242,0.2)] disabled:opacity-60"
+            style="min-height:48px; max-height:120px; overflow-y:auto">
+          </textarea>
+          <!-- Contador de caracteres (sutil) -->
+          @if (textoInput().length > 200) {
+            <span class="absolute bottom-2 right-3 text-[10px] text-slate-400">
+              {{ textoInput().length }}
+            </span>
+          }
+        </div>
+
+        <!-- Botón enviar -->
+        <button
+          type="button"
+          (click)="enviarMensaje()"
+          [disabled]="!puedeEnviar"
+          class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl transition-all disabled:cursor-not-allowed disabled:opacity-40"
+          [class.hover:brightness-110]="puedeEnviar"
+          [class.active:scale-95]="puedeEnviar"
+          style="background: linear-gradient(135deg,#023059,#035a8a)">
+          @if (!estado.cargando) {
+            <svg class="h-5 w-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+          }
+          @if (estado.cargando) {
+            <svg class="h-4 w-4 animate-spin text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-opacity=".25"/>
+              <path d="M21 12a9 9 0 00-9-9" stroke-linecap="round"/>
+            </svg>
+          }
+        </button>
+      </div>
+
+      <!-- Disclaimer -->
+      <p class="mt-2.5 text-center text-[10.5px] text-slate-400">
+        Las respuestas son sugerencias de análisis. Toda decisión final recae en el analista humano.
+      </p>
+    </div><!-- /input area -->
+
+  </div><!-- /columna derecha -->
+
+</section>

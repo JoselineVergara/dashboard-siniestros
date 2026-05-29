@@ -1,0 +1,135 @@
+<!-- Overlay -->
+<div
+  id="modal-overlay"
+  (click)="onOverlayClick($event)"
+  class="fixed inset-0 z-50 flex items-center justify-center p-4"
+  style="background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(4px);">
+
+  <!-- Panel -->
+  <div
+    class="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white shadow-2xl"
+    style="animation: fadeInUp 0.2s ease-out both"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="'Perfil de red: ' + entidadId">
+
+    <!-- Cabecera -->
+    <div class="sticky top-0 z-10 flex items-start justify-between rounded-t-2xl px-6 py-5"
+         style="background:#023059">
+      <div>
+        <p class="text-[10px] font-semibold uppercase tracking-widest"
+           style="color:#7fb3d1">
+          Perfil de red investigativa · {{ tipoLabel() }}
+        </p>
+        @if (perfil()) {
+          <p class="mt-1 text-xl font-extrabold tracking-tight text-white">
+            {{ perfil()!.id }} · {{ perfil()!.nombre }}
+          </p>
+        } @else {
+          <p class="mt-1 text-xl font-extrabold tracking-tight text-white">{{ entidadId }}</p>
+        }
+      </div>
+      <button
+        (click)="cerrar.emit()"
+        class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg transition-colors"
+        style="background:rgba(255,255,255,0.1); color:#fff"
+        aria-label="Cerrar modal">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Loading -->
+    @if (loading()) {
+      <div class="flex items-center justify-center gap-3 py-20 text-slate-400">
+        <svg class="h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-opacity=".25"/>
+          <path d="M21 12a9 9 0 00-9-9" stroke-linecap="round"/>
+        </svg>
+        <span class="text-sm font-medium">Cargando perfil de entidad…</span>
+      </div>
+    }
+
+    <!-- Error -->
+    @if (error()) {
+      <div class="mx-6 my-6 rounded-xl border border-red-100 bg-red-50 px-5 py-4 text-sm font-medium text-red-700">
+        {{ error() }}
+      </div>
+    }
+
+    <!-- Contenido -->
+    @if (perfil(); as p) {
+      <!-- KPIs rápidos -->
+      <div class="grid grid-cols-2 gap-4 border-b border-slate-100 px-6 py-5">
+        <div class="rounded-xl bg-slate-50 px-4 py-4 border border-slate-100">
+          <p class="text-[11px] font-bold uppercase tracking-widest text-slate-400">Total siniestros</p>
+          <p class="mt-1.5 text-3xl font-black tracking-tight" style="color:#023059">
+            {{ p.total_siniestros }}
+          </p>
+        </div>
+        <div class="rounded-xl bg-red-50 px-4 py-4 border border-red-100">
+          <p class="text-[11px] font-bold uppercase tracking-widest text-red-400">Nodos conectados</p>
+          <p class="mt-1.5 text-3xl font-black tracking-tight text-red-600">
+            {{ p.nodos_conectados }}
+          </p>
+        </div>
+      </div>
+
+      <!-- Hallazgos de IA -->
+      @if (p.hallazgos_ia.length) {
+        <div class="border-b border-slate-100 px-6 py-5">
+          <h3 class="mb-3 text-sm font-bold text-slate-800">Hallazgos de IA</h3>
+          <ul class="space-y-2.5">
+            @for (h of p.hallazgos_ia; track h.descripcion) {
+              <li class="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
+                <svg class="mt-0.5 h-4 w-4 flex-shrink-0 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                  <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+                <span class="text-[13px] font-medium text-amber-900">{{ h.descripcion }}</span>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+
+      <!-- Casos involucrados -->
+      @if (p.casos_involucrados.length) {
+        <div class="px-6 py-5">
+          <h3 class="mb-3 text-sm font-bold text-slate-800">
+            Casos involucrados
+            <span class="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-500">
+              {{ p.casos_involucrados.length }}
+            </span>
+          </h3>
+          <div class="space-y-2">
+            @for (caso of p.casos_involucrados; track caso.id_siniestro) {
+              <div class="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 px-4 py-3 transition-colors hover:bg-slate-100">
+                <span class="font-mono text-[13px] font-semibold text-slate-600">
+                  {{ caso.id_siniestro }}
+                </span>
+                <span class="text-[13px] font-bold tabular-nums text-slate-800">
+                  {{ caso.monto_reclamado | currency:'USD':'symbol':'1.0-0' }}
+                </span>
+                <span
+                  class="inline-block h-3 w-3 rounded-full"
+                  [ngClass]="nivelColor(caso.nivel_alerta)"
+                  [title]="caso.nivel_alerta">
+                </span>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    }
+
+  </div>
+</div>
+
+<style>
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(16px) scale(0.98); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+</style>

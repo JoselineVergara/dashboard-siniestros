@@ -1,0 +1,178 @@
+<section class="bg-slate-50 font-sans antialiased">
+  <main class="mx-auto max-w-screen-2xl px-6 py-8 space-y-6">
+
+    <!-- Header -->
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-widest text-slate-400">Inteligencia Antifraude</p>
+      <h1 class="mt-1 text-3xl font-extrabold tracking-tight" style="color:#023059">
+        Análisis de Riesgo en Red
+      </h1>
+    </div>
+
+    <!-- Fila 1: Rankings -->
+    <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+
+      <!-- Tarjeta A: Top Proveedores -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-5">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-widest text-slate-400">Red de Talleres</p>
+            <h3 class="text-sm font-bold text-slate-800 mt-0.5">Top Proveedores Sospechosos</h3>
+          </div>
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-red-50">
+            <svg class="h-5 w-5 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          @for (prov of topProveedores(); track prov.id_proveedor) {
+            <button
+              (click)="abrirPerfil(prov.id_proveedor, 'proveedor')"
+              class="group w-full flex items-center justify-between rounded-xl border border-slate-100 px-4 py-3 text-left transition-all hover:border-red-200 hover:bg-red-50/40 hover:shadow-sm">
+              <div class="flex items-center gap-3">
+                <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-[11px] font-bold text-slate-500 group-hover:bg-red-100 group-hover:text-red-600 transition-colors">
+                  {{ prov.id_proveedor.slice(-2) }}
+                </div>
+                <div>
+                  <p class="text-[13px] font-semibold text-slate-800">{{ prov.nombre ?? prov.id_proveedor }}</p>
+                  <p class="text-[11px] font-mono text-slate-400">{{ prov.id_proveedor }}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 rounded-lg bg-red-50 border border-red-100 px-2.5 py-1 text-[12px] font-bold text-red-600">
+                  <span class="h-1.5 w-1.5 rounded-full bg-red-500"></span>
+                  {{ prov.total_alertas }} alertas
+                </span>
+                <svg class="h-4 w-4 text-slate-300 group-hover:text-slate-500 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </div>
+            </button>
+          }
+          @empty {
+            <p class="py-8 text-center text-[12px] text-slate-400 italic">Sin proveedores alertados</p>
+          }
+        </div>
+      </div>
+
+      <!-- Tarjeta B: Top Asegurados -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-5">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-widest text-slate-400">Recurrencia Anómala</p>
+            <h3 class="text-sm font-bold text-slate-800 mt-0.5">Top Asegurados Recurrentes</h3>
+          </div>
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50">
+            <svg class="h-5 w-5 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          @for (asg of topAsegurados(); track asg.id_asegurado) {
+            <button
+              (click)="abrirPerfil(asg.id_asegurado, 'asegurado')"
+              class="group w-full flex items-center justify-between rounded-xl border border-slate-100 px-4 py-3 text-left transition-all hover:border-amber-200 hover:bg-amber-50/40 hover:shadow-sm">
+              <div class="flex items-center gap-3">
+                <div class="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-[11px] font-bold text-slate-500 group-hover:bg-amber-100 group-hover:text-amber-700 transition-colors">
+                  {{ asg.nombre.charAt(0) }}
+                </div>
+                <div>
+                  <p class="text-[13px] font-semibold text-slate-800">{{ asg.nombre }}</p>
+                  <p class="text-[11px] font-mono text-slate-400">{{ asg.id_asegurado }}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 rounded-lg bg-amber-50 border border-amber-100 px-2.5 py-1 text-[12px] font-bold text-amber-700">
+                  <span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>
+                  {{ asg.total_siniestros }} siniestros
+                </span>
+                <svg class="h-4 w-4 text-slate-300 group-hover:text-slate-500 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </div>
+            </button>
+          }
+          @empty {
+            <p class="py-8 text-center text-[12px] text-slate-400 italic">Sin asegurados recurrentes</p>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Fila 2: Distribuciones -->
+    <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+
+      <!-- Tarjeta C: Tipo de Alerta -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-5">
+          <h3 class="text-sm font-bold text-slate-800">Distribución por Tipo de Alerta</h3>
+          <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-500">
+            {{ distribucionFraude().length }} categorías
+          </span>
+        </div>
+        <div class="space-y-4">
+          @for (f of distribucionFraude(); track f.tipo_fraude) {
+            <div>
+              <div class="flex justify-between text-[12px] font-semibold text-slate-600 mb-1.5">
+                <span>{{ f.tipo_fraude || 'Sin etiqueta' }}</span>
+                <span class="tabular-nums text-slate-500">{{ f.total }} casos</span>
+              </div>
+              <div class="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-700"
+                     style="background:#023059"
+                     [style.width]="(f.total / maxFraudes()) * 100 + '%'">
+                </div>
+              </div>
+            </div>
+          }
+          @empty {
+            <p class="py-8 text-center text-[12px] text-slate-400 italic">Sin datos de distribución</p>
+          }
+        </div>
+      </div>
+
+      <!-- Tarjeta D: Concentración Geográfica -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-5">
+          <h3 class="text-sm font-bold text-slate-800">Concentración Geográfica</h3>
+          <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-500">
+            {{ distribucionCiudad().length }} ciudades
+          </span>
+        </div>
+        <div class="space-y-4">
+          @for (c of distribucionCiudad(); track c.ciudad) {
+            <div>
+              <div class="flex justify-between text-[12px] font-semibold text-slate-600 mb-1.5">
+                <span>{{ c.ciudad || 'Sin especificar' }}</span>
+                <span class="tabular-nums text-slate-500">{{ c.total }} casos</span>
+              </div>
+              <div class="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-700"
+                     style="background:#16CAF2"
+                     [style.width]="(c.total / maxCiudades()) * 100 + '%'">
+                </div>
+              </div>
+            </div>
+          }
+          @empty {
+            <p class="py-8 text-center text-[12px] text-slate-400 italic">Sin datos geográficos</p>
+          }
+        </div>
+      </div>
+    </div>
+
+  </main>
+</section>
+
+<!-- Modal Perfil de Red -->
+@if (entidadSeleccionadaId()) {
+  <app-modal-perfil-red
+    [entidadId]="entidadSeleccionadaId()!"
+    [tipoEntidad]="entidadSeleccionadaTipo()"
+    (cerrar)="cerrarPerfil()">
+  </app-modal-perfil-red>
+}

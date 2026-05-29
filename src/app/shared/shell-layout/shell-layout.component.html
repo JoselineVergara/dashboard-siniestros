@@ -1,0 +1,102 @@
+<!-- shell-layout.component.html -->
+<!-- ================================================================
+     Shell Layout · Sentinel.AI
+     Contiene el topbar persistente y el <router-outlet> para las
+     páginas hijas. Este componente NUNCA se reemplaza al navegar.
+================================================================ -->
+
+<div class="flex min-h-screen flex-col bg-slate-50 font-sans antialiased">
+
+  <!-- ══════════════════════════════════════════════════════════════
+       TOPBAR GLOBAL — siempre visible, altura fija 64px
+  ══════════════════════════════════════════════════════════════ -->
+  <header class="sticky top-0 z-30 h-16 border-b border-slate-200 bg-white/95 backdrop-blur-sm shadow-[0_1px_3px_rgba(2,48,89,0.06)]">
+    <div class="mx-auto flex h-full max-w-screen-2xl items-center justify-between px-6">
+
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="flex h-9 w-9 items-center justify-center rounded-xl"
+             style="background: linear-gradient(135deg,#023059 0%,#035a8a 100%)">
+          <svg class="h-5 w-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </div>
+        <div>
+          <p class="text-[13px] font-bold tracking-widest text-slate-400 uppercase leading-none">Sentinel</p>
+          <p class="text-[11px] text-slate-400 leading-none mt-0.5">Plataforma Antifraude · Seguros Vehiculares</p>
+        </div>
+      </div>
+
+      <!-- Nav pills -->
+      <nav class="hidden md:flex items-center gap-1">
+        <a routerLink="/dashboard"
+           routerLinkActive="!text-white shadow-sm"
+           [routerLinkActiveOptions]="{ exact: true }"
+           [style.background]="isActive('/dashboard') ? '#023059' : 'transparent'"
+           class="rounded-full px-4 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors">
+          Dashboard
+        </a>
+        <a routerLink="/agente-ia"
+           routerLinkActive="!text-white shadow-sm"
+           [style.background]="isActive('/agente-ia') ? '#023059' : 'transparent'"
+           class="rounded-full px-4 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors">
+          Agente IA
+        </a>
+
+        <a routerLink="/analisis-riesgo"
+          routerLinkActive="!text-white shadow-sm"
+          [style.background]="isActive('/analisis-riesgo') ? '#023059' : 'transparent'"
+          class="rounded-full px-4 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors">
+          Análisis de Riesgo
+        </a>
+      </nav>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-3">
+        <button class="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 transition-colors">
+          <svg class="h-4 w-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Exportar Auditoría
+        </button>
+        <!-- CSV upload -->
+        <button for="csv-upload-shell"
+          (click)="mostrarModalCsv.set(true)"
+               class="flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold shadow-md transition-all hover:brightness-110 active:scale-[0.98]"
+               style="background: linear-gradient(135deg,#16CAF2 0%,#0fb3d8 100%); color:#023059">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          Cargar Siniestros (CSV)
+        </button>
+
+        <!-- Avatar -->
+        <div class="flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold text-white"
+             style="background:#023059">MR</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Modal al final del template -->
+@if (mostrarModalCsv()) {
+  <app-modal-carga-csv
+    (cerrar)="mostrarModalCsv.set(false)"
+    (archivoSubido)="onArchivoSubido($event)">
+  </app-modal-carga-csv>
+}
+
+  <!-- ══════════════════════════════════════════════════════════════
+       CONTENIDO DE LA PÁGINA ACTIVA
+       Las rutas hijas se renderizan aquí sin reemplazar el topbar
+  ══════════════════════════════════════════════════════════════ -->
+  <main class="flex-1">
+    <router-outlet />
+  </main>
+
+  <!-- Modal al final del template -->
+
+</div>
